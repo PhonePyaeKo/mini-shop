@@ -12,8 +12,10 @@ Route::get('/', [ShopController::class, 'index'])->name('shop.index');
 Route::post('/cart/add', [ShopController::class, 'addToCart'])
     ->name('cart.add');
 
-Route::delete('/cart/remove/{id}',
-    [ShopController::class, 'removeCart'])
+Route::delete(
+    '/cart/remove/{id}',
+    [ShopController::class, 'removeCart']
+)
     ->name('cart.remove');
 
 Route::get('/cart', [ShopController::class, 'cart'])
@@ -26,3 +28,8 @@ Route::get('/checkout', [ShopController::class, 'checkout'])
 
 Route::post('/checkout', [ShopController::class, 'placeOrder'])
     ->name('checkout.store');
+
+Route::get(
+    '/order-success/{order}',
+    [ShopController::class, 'success']
+)->name('order.success');
