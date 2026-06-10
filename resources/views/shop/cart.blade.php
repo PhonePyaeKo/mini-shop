@@ -121,7 +121,7 @@
 
                 </div>
 
-                <a href="/checkout" class="block text-center mt-6 bg-green-600 text-white py-3 rounded-lg">
+                <a href="{{ route('checkout') }}" class="block text-center mt-6 bg-green-600 text-white py-3 rounded-lg">
 
                     Checkout
 

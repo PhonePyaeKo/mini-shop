@@ -19,5 +19,10 @@ Route::delete('/cart/remove/{id}',
 Route::get('/cart', [ShopController::class, 'cart'])
     ->name('cart.index');
 
-
 Route::resource('products', ProductController::class);
+
+Route::get('/checkout', [ShopController::class, 'checkout'])
+    ->name('checkout');
+
+Route::post('/checkout', [ShopController::class, 'placeOrder'])
+    ->name('checkout.store');

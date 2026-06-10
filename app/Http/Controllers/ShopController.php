@@ -62,4 +62,16 @@ class ShopController extends Controller
 
         return view('shop.cart', compact('cart'));
     }
+
+    public function checkout()
+    {
+        $cart = session()->get('cart', []);
+
+        if (empty($cart)) {
+            return redirect()
+                ->route('shop.index');
+        }
+
+        return view('shop.checkout', compact('cart'));
+    }
 }
