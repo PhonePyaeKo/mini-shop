@@ -54,7 +54,7 @@ Route::prefix('admin')
 
 
 // Telegram
-Route::get('/test-telegram', function () {
+// Route::get('/test-telegram', function () {
 
-    return TelegramService::send("🚀 Laravel Telegram Test Message");
-});
+//     return TelegramService::send("Laravel Telegram Test Message");
+// });

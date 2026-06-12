@@ -116,19 +116,19 @@ class ShopController extends Controller
             return $order;
         });
 
-        // 🔥 load relations (IMPORTANT)
+        //  load relations for Tele Msg
         $order->load('items.product');
 
         session()->forget('cart');
 
-        // 🧾 build items text
+        // To build items text
         $itemsText = "";
 
         foreach ($order->items as $item) {
             $itemsText .= "• {$item->product->name} x {$item->qty}\n";
         }
 
-        // 📩 Telegram message
+        // For Telegram message
         TelegramService::send(
             "🆕 New Order Received\n" .
                 "Order: {$order->order_no}\n" .
