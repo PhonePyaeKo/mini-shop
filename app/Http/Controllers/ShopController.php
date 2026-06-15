@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendTelegramOrderNotification;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -122,23 +123,25 @@ class ShopController extends Controller
         session()->forget('cart');
 
         // To build items text
-        $itemsText = "";
+        // $itemsText = "";
 
-        foreach ($order->items as $item) {
-            $itemsText .= "• {$item->product->name} x {$item->qty}\n";
-        }
+        // foreach ($order->items as $item) {
+        //     $itemsText .= "• {$item->product->name} x {$item->qty}\n";
+        // }
 
         // For Telegram message
-        TelegramService::send(
-            "🆕 New Order Received\n" .
-                "Order: {$order->order_no}\n" .
-                "Customer: {$order->customer_name}\n" .
-                "Phone: {$order->phone}\n\n" .
-                "🛒 Items:\n" .
-                $itemsText . "\n" .
-                "💰 Total: {$order->total_amount}\n" .
-                "📌 Status: {$order->status}"
-        );
+        // TelegramService::send(
+        //     "🆕 New Order Received\n" .
+        //         "Order: {$order->order_no}\n" .
+        //         "Customer: {$order->customer_name}\n" .
+        //         "Phone: {$order->phone}\n\n" .
+        //         "🛒 Items:\n" .
+        //         $itemsText . "\n" .
+        //         "💰 Total: {$order->total_amount}\n" .
+        //         "📌 Status: {$order->status}"
+        // );
+        SendTelegramOrderNotification::dispatch($order)
+            ->onQueue('telegram');
 
         return redirect()->route('order.success', $order->id);
     }

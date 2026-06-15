@@ -2,30 +2,44 @@
 
 namespace App\Services;
 
+use Exception;
 use Illuminate\Support\Facades\Http;
 
 class TelegramService
 {
-    public static function send($message)
+    public static function send(string $message): void
     {
-        // $token = env('TELEGRAM_BOT_TOKEN');
-        // $chatId = env('TELEGRAM_CHAT_ID');
-        // $chatIds = explode(',', env('TELEGRAM_CHAT_IDS'));
-        $token = config('services.telegram.bot_token');
-        $chatId = config('services.telegram.chat_id');
+        $response = Http::post(
+            'https://api.telegram.org/bot'
+                . config('services.telegram.bot_token')
+                . '/sendMessage',
+            [
+                'chat_id' => config('services.telegram.chat_id'),
+                'text' => $message,
+            ]
+        );
 
-        if (!$token || !$chatId) {
-            return ['error' => 'Telegram config missing'];
+         // Too Many Requests
+
+        if ($response->status() === 429) {
+
+            $retryAfter = $response->json(
+                'parameters.retry_after',
+                2
+            );
+
+            throw new Exception(
+                "RETRY_AFTER:{$retryAfter}"
+            );
         }
 
-        $url = "https://api.telegram.org/bot{$token}/sendMessage";
+        // Other Telegram errors
 
-        $response = Http::post($url, [
-            'chat_id' => $chatId,
-            'text' => $message,
-            'parse_mode' => 'HTML'
-        ]);
+        if (! $response->successful()) {
 
-        return $response->json();
+            throw new Exception(
+                'Telegram error: ' . $response->body()
+            );
+        }
     }
 }

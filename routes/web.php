@@ -3,7 +3,8 @@
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\ShopController;
-use App\Services\TelegramService;
+use App\Jobs\SendTelegramOrderNotification;
+use App\Models\Order;
 use Illuminate\Support\Facades\Route;
 
 // Route::get('/', function () {
@@ -54,7 +55,19 @@ Route::prefix('admin')
 
 
 // Telegram
-// Route::get('/test-telegram', function () {
+Route::get('/test-telegram', function () {
 
-//     return TelegramService::send("Laravel Telegram Test Message");
-// });
+    $order = Order::latest()->first();
+
+    if (! $order) {
+        return 'No orders found.';
+    }
+
+    for ($i = 1; $i <= 50; $i++) {
+
+        SendTelegramOrderNotification::dispatch($order)
+            ->onQueue('telegram');
+    }
+
+    return '50 Telegram jobs dispatched.';
+});
